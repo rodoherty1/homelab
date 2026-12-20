@@ -1,0 +1,1 @@
+Every step the owner must perform by hand (disk partitioning, installs, accounts, restores) needs a matching verification with an expected result, listed in `install-checklist.md` or the plan. Keep these generic: no hardware sizes, addresses or identifiers. Detailed values live in the private plan outside the repo.

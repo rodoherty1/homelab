@@ -1,16 +1,17 @@
 # Plan
 
-Status of the homelab build. Update the checkboxes as steps complete.
+Status of the homelab build. Update the checkboxes as steps complete. Steps marked **(manual)** are done by the owner and must be verified before moving on.
 
 - [x] Repository and conventions
-- [ ] Install the hypervisor host and complete the post-install checklist
-- [ ] Set up private VPN access
-- [ ] Provision the Docker VM
+- [ ] **(manual)** Install the hypervisor host and verify it: see `install-checklist.md`
+- [ ] **(manual)** Prepare the local backup drive and verify it mounts reliably
+- [ ] Set up private VPN access and verify it from a phone on mobile data
+- [ ] Provision the Docker VM and verify its disks, CPU and Docker
 - [ ] Deploy Immich
 - [ ] Deploy Nextcloud
 - [ ] Deploy Jellyfin
-- [ ] Verify mobile apps sync reliably
-- [ ] Set up scheduled local and offsite backups
-- [ ] Test a full restore
-- [ ] Migrate data from Google
-- [ ] Set up the TV client
+- [ ] **(manual)** Verify mobile apps sync reliably
+- [ ] Set up scheduled local and offsite backups and verify each repository
+- [ ] **(manual)** Test a full restore
+- [ ] **(manual)** Migrate data from Google and verify counts match
+- [ ] **(manual)** Set up the TV client and verify playback
