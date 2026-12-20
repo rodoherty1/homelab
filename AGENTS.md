@@ -4,6 +4,4 @@ This repository is public. Never add personal or identifying information, or any
 
 Secrets and environment-specific values never go in git. Real `.env` files are git-ignored; commit `.env.example` templates with placeholders only.
 
-The README is for humans and stays high-level. Put agent instructions here, not in the README.
-
-Immich: commit the upstream `docker-compose.yml` unmodified, put local changes in `compose.override.yaml`, and pin `IMMICH_VERSION`. To upgrade, back up the database, read the release notes, bump the pinned version (replacing the upstream compose file if it changed), then run `docker compose pull && docker compose up -d`.
+The README is for humans and stays high-level. Agent instructions live in `AGENTS.md` files placed next to the files they concern. Keep this root file for repo-wide rules only.
