@@ -4,4 +4,6 @@ This repository is public. Never add personal or identifying information, or any
 
 Secrets and environment-specific values never go in git. Real `.env` files are git-ignored; commit `.env.example` templates with placeholders only.
 
+Read `docs/plan.md` at the start of a session and tick off its checkboxes as steps complete. Keep it generic; detailed or sensitive plans stay outside the repo.
+
 The README is for humans and stays high-level. Agent instructions live in `AGENTS.md` files placed next to the files they concern. Keep this root file for repo-wide rules only.
