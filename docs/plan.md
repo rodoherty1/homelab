@@ -3,7 +3,8 @@
 Status of the homelab build. Update the checkboxes as steps complete. Steps marked **(manual)** are done by the owner and must be verified before moving on.
 
 - [x] Repository and conventions
-- [ ] **(manual)** Install the hypervisor host and verify it: see `install-checklist.md`
+- [x] **(manual)** Install the hypervisor host and verify it: see `install-checklist.md`
+- [ ] **(manual)** Configure host notifications for warnings and errors and verify a test message
 - [ ] **(manual)** Prepare the local backup drive and verify it mounts reliably
 - [ ] Set up private VPN access and verify it from a phone on mobile data
 - [ ] Provision the Docker VM and verify its disks, CPU and Docker
