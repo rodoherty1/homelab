@@ -17,6 +17,7 @@ readonly SWAP_FILE="/swapfile"
 readonly MIN_PERCENT=90
 readonly PERCENT=100
 readonly BYTES_PER_MB=1048576
+readonly SWAP_HEADER_TOLERANCE_BYTES=$BYTES_PER_MB
 readonly KB_PER_MB=1024
 readonly MB_PER_GB=1024
 
@@ -71,7 +72,10 @@ fstab_has_data_and_swap() {
 }
 
 swap_size_matches() {
-  [[ $(swapon --show=NAME,SIZE --bytes --noheadings | awk -v f="$SWAP_FILE" '$1 == f {print $2}') -eq $(( EXPECT_SWAP_MB * BYTES_PER_MB )) ]]
+  local actual expected
+  actual="$(swapon --show=NAME,SIZE --bytes --noheadings | awk -v f="$SWAP_FILE" '$1 == f {print $2}')"
+  expected=$(( EXPECT_SWAP_MB * BYTES_PER_MB ))
+  [[ -n $actual ]] && (( actual <= expected && actual > expected - SWAP_HEADER_TOLERANCE_BYTES ))
 }
 
 docker_runs_containers() {
