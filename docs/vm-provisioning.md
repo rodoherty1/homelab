@@ -19,19 +19,14 @@ Then wait for the first boot to finish and check: `ssh <user>@<VM_IP> 'cloud-ini
 
 ## Verify
 
-On the host:
+Two read-only scripts cover the checks. Run them after the first boot, and again after a reboot.
 
-- `qm config <VM_ID>` shows `protection: 1`, two disks (`scsi0`, `scsi1`), `cpu: host` and `agent: enabled=1`.
-- The VM shows as running in the web UI, with its IP address reported by the guest agent.
+1. On the host: `sudo ./scripts/verify-docker-vm.sh` checks the VM's settings (running, protection, CPU type, agent, cores, memory, disk sizes, address). It then prints the exact command for step 2.
+2. From a machine that can SSH to the VM, run the printed command. It checks inside the VM: host CPU, cores, memory, the data disk (ext4, label, size, folders and ownership), fstab, swap, Docker and Compose and a test container, the docker group, the guest agent, automatic updates, password SSH disabled, clock sync and cloud-init status.
 
-Inside the VM:
+Each line shows `PASS` or `FAIL`, and the exit code is non-zero if anything failed.
 
-- `lscpu | grep 'Model name'` shows the host CPU, not a generic QEMU CPU. `nproc` and `free -h` match the configured cores and memory.
-- `lsblk` shows the OS disk and the data disk. `findmnt /srv/data` shows the data disk mounted, and `ls /srv/data` shows the data folders.
-- `swapon --show` lists the swap file.
-- `docker run --rm hello-world` succeeds and `docker compose version` prints a version.
-- Password SSH login is refused, and key login works.
-- After `sudo reboot`, `/srv/data` is mounted again.
+Still manual: key login from your own machine works, and `sudo reboot` followed by step 2 passes (the mounts and swap come back).
 
 ## Notes
 
