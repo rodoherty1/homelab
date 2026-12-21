@@ -6,12 +6,14 @@ Creates the VM that runs the app containers. The script runs on the Proxmox host
 
 - Enable the **Snippets** content type on the `local` storage (Datacenter > Storage > local > Content). Verify: `pvesm status --content snippets` lists `local`.
 - Install git on the host and clone this repository over HTTPS (no credentials needed).
-- Copy `scripts/homelab.env.example` to `/root/homelab.env`, set `chmod 600`, and fill in real values. This file is never committed.
+- Copy `scripts/homelab.env.example` to `/root/homelab.env`, set `chmod 600` (owner root), and fill in real values. This file is never committed. The script refuses a file with other permissions or with leftover `<placeholder>` values.
 - Have an SSH public key file on the host for the VM user.
 
 ## Run it
 
-`sudo scripts/create-docker-vm.sh`
+`sudo ./scripts/create-docker-vm.sh`
+
+The script validates every setting first and lists all problems together (numbers, username, SSH public key, addresses and subnet, bridge, free address, snippets storage). If a step fails after the VM is created, it removes the partly built VM.
 
 Then wait for the first boot to finish and check: `ssh <user>@<VM_IP> 'cloud-init status --wait'` reports `status: done`.
 
