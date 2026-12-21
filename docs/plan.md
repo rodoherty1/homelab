@@ -7,7 +7,7 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [ ] **(manual)** Configure host notifications for warnings and errors and verify a test message
 - [x] **(manual)** Provision the Docker VM and verify it: see `vm-provisioning.md`
 - [ ] Set up private VPN access and verify it from a phone on mobile data
-- [ ] Deploy Immich
+- [x] Deploy Immich
 - [ ] Deploy Nextcloud
 - [ ] Deploy Jellyfin
 - [ ] **(manual)** Verify mobile apps sync reliably
