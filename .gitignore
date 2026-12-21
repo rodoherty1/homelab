@@ -5,3 +5,4 @@
 *.pem
 restic-password*
 .DS_Store
+immich/cache/

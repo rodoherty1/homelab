@@ -1,0 +1,13 @@
+services:
+  immich-server:
+    mem_limit: ${IMMICH_SERVER_MEM_LIMIT:-2g}
+
+  immich-machine-learning:
+    mem_limit: ${IMMICH_ML_MEM_LIMIT:-3g}
+    cpus: ${IMMICH_ML_CPUS:-2}
+
+  redis:
+    mem_limit: ${IMMICH_REDIS_MEM_LIMIT:-256m}
+
+  database:
+    mem_limit: ${IMMICH_DB_MEM_LIMIT:-2g}
