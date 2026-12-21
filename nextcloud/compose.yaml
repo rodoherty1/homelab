@@ -1,0 +1,59 @@
+name: nextcloud
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    mem_limit: ${NEXTCLOUD_DB_MEM_LIMIT:-512m}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${NEXTCLOUD_DB_LOCATION}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: docker.io/valkey/valkey:9
+    restart: always
+    mem_limit: ${NEXTCLOUD_REDIS_MEM_LIMIT:-128m}
+
+  app:
+    image: nextcloud:${NEXTCLOUD_VERSION}-apache
+    restart: always
+    mem_limit: ${NEXTCLOUD_APP_MEM_LIMIT:-1536m}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "${NEXTCLOUD_PORT:-8080}:80"
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_TRUSTED_DOMAINS}
+      PHP_UPLOAD_LIMIT: ${PHP_UPLOAD_LIMIT:-4G}
+    volumes:
+      - ${NEXTCLOUD_APP_LOCATION}:/var/www/html
+      - ${NEXTCLOUD_DATA_LOCATION}:/var/www/html/data
+
+  cron:
+    image: nextcloud:${NEXTCLOUD_VERSION}-apache
+    restart: always
+    mem_limit: ${NEXTCLOUD_CRON_MEM_LIMIT:-512m}
+    entrypoint: /cron.sh
+    depends_on:
+      - app
+    volumes:
+      - ${NEXTCLOUD_APP_LOCATION}:/var/www/html
+      - ${NEXTCLOUD_DATA_LOCATION}:/var/www/html/data
