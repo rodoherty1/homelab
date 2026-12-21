@@ -5,7 +5,7 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [x] Repository and conventions
 - [x] **(manual)** Install the hypervisor host and verify it: see `install-checklist.md`
 - [ ] **(manual)** Configure host notifications for warnings and errors and verify a test message
-- [ ] **(manual)** Provision the Docker VM and verify it: see `vm-provisioning.md`
+- [x] **(manual)** Provision the Docker VM and verify it: see `vm-provisioning.md`
 - [ ] Set up private VPN access and verify it from a phone on mobile data
 - [ ] Deploy Immich
 - [ ] Deploy Nextcloud
