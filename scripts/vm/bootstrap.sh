@@ -14,16 +14,14 @@ readonly AUTO_UPGRADES_FILE="/etc/apt/apt.conf.d/20auto-upgrades"
 
 # shellcheck source=/dev/null
 source "$CONFIG_FILE"
+readonly DATA_DISK_SERIAL="${DATA_DISK_SERIAL:-homelabdata}"
 
 log() {
   echo "bootstrap: $*"
 }
 
 find_data_device() {
-  local match
-  match="$(compgen -G "$DATA_DISK_GLOB" | head -n1 || true)"
-  [[ -n $match ]] || return 1
-  readlink -f "$match"
+  lsblk -dno PATH,SERIAL | awk -v serial="$DATA_DISK_SERIAL" '$2 == serial {print $1}' | head -n1
 }
 
 is_blank_device() {
@@ -32,7 +30,8 @@ is_blank_device() {
 
 setup_data_disk() {
   local device
-  device="$(find_data_device)" || { log "data disk not found"; exit 1; }
+  device="$(find_data_device)"
+  [[ -n $device ]] || { log "data disk with serial $DATA_DISK_SERIAL not found"; exit 1; }
   if is_blank_device "$device"; then
     log "formatting blank data disk $device"
     mkfs.ext4 -L "$DATA_LABEL" "$device"

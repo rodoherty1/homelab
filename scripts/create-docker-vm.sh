@@ -62,7 +62,6 @@ readonly REPO_URL="${REPO_URL:-}"
 readonly DHCP="dhcp"
 
 readonly DATA_DISK_SERIAL="homelabdata"
-readonly DATA_DISK_GLOB="/dev/disk/by-id/*${DATA_DISK_SERIAL}*"
 readonly DATA_LABEL="homelab-data"
 readonly DATA_MOUNT="/srv/data"
 readonly DATA_DIRS="photos docs music movies"
@@ -226,7 +225,7 @@ ipconfig_arg() {
 
 bootstrap_env() {
   cat <<EOF
-DATA_DISK_GLOB="$DATA_DISK_GLOB"
+DATA_DISK_SERIAL="$DATA_DISK_SERIAL"
 DATA_LABEL="$DATA_LABEL"
 DATA_MOUNT="$DATA_MOUNT"
 DATA_DIRS="$DATA_DIRS"
