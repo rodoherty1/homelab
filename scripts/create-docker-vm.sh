@@ -108,6 +108,15 @@ ip_in_subnet() {
   (( ($(ip_to_int "$ip") & mask) == ($(ip_to_int "$net") & mask) ))
 }
 
+is_host_address() {
+  local cidr=$1 ip prefix host_mask host
+  ip=${cidr%/*}
+  prefix=${cidr#*/}
+  host_mask=$(( ~(IPV4_MASK_ALL << (IPV4_BITS - 10#$prefix)) & IPV4_MASK_ALL ))
+  host=$(( $(ip_to_int "$ip") & host_mask ))
+  (( host != 0 && host != host_mask ))
+}
+
 is_public_key_file() {
   local lines
   lines="$(grep -c . "$1" || true)"
@@ -151,12 +160,16 @@ validate_network() {
   [[ $VM_IP_CIDR == "$DHCP" ]] && return
   if ! is_ipv4_cidr "$VM_IP_CIDR"; then
     add_error "VM_IP_CIDR '$VM_IP_CIDR' is not a valid IPv4 address with prefix"
+  elif ! is_host_address "$VM_IP_CIDR"; then
+    add_error "VM_IP_CIDR '$VM_IP_CIDR' is a network or broadcast address; use a host address such as <ip>/<prefix>"
   elif [[ -z $VM_GATEWAY ]]; then
     add_error "VM_GATEWAY is required unless VM_IP_CIDR is $DHCP"
   elif ! is_ipv4 "$VM_GATEWAY"; then
     add_error "VM_GATEWAY '$VM_GATEWAY' is not a valid IPv4 address"
   elif ! ip_in_subnet "$VM_GATEWAY" "$VM_IP_CIDR"; then
     add_error "VM_GATEWAY $VM_GATEWAY is not in the same network as $VM_IP_CIDR"
+  elif [[ $VM_GATEWAY == "${VM_IP_CIDR%/*}" ]]; then
+    add_error "VM_IP_CIDR must not be the same address as VM_GATEWAY"
   fi
   if [[ -n $VM_NAMESERVER ]] && ! is_ipv4 "$VM_NAMESERVER"; then
     add_error "VM_NAMESERVER '$VM_NAMESERVER' is not a valid IPv4 address"
