@@ -101,6 +101,7 @@ cloud_init_finished_ok() {
 main() {
   check "CPU is the host CPU, not a generic QEMU CPU" cpu_is_not_generic_qemu
   check "CPU count is $EXPECT_CORES" cores_match
+  check "Kernel supports USB devices (drive passthrough)" test -d /sys/bus/usb
   check "Memory is within ${MIN_PERCENT}% of ${EXPECT_MEMORY_MB} MB" memory_close_to_expected
   check "$DATA_MOUNT is mounted, ext4, labelled $DATA_LABEL" data_is_labelled_ext4
   check "$DATA_MOUNT size is close to ${EXPECT_DATA_GB} GB" data_size_close_to_expected

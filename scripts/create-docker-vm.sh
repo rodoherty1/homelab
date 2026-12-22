@@ -68,7 +68,7 @@ readonly DATA_DIRS="photos docs music movies"
 readonly REPO_DIR="/opt/homelab"
 
 readonly IMAGE_BASE_URL="https://cloud.debian.org/images/cloud/trixie/latest"
-readonly IMAGE_FILE="debian-13-genericcloud-amd64.qcow2"
+readonly IMAGE_FILE="debian-13-generic-amd64.qcow2"
 readonly IMAGE_DIR="/var/lib/vz/template/cache"
 
 VM_CREATED=0
