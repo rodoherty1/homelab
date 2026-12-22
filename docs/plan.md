@@ -6,10 +6,10 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [x] **(manual)** Install the hypervisor host and verify it: see `install-checklist.md`
 - [ ] **(manual)** Configure host notifications for warnings and errors and verify a test message
 - [x] **(manual)** Provision the Docker VM and verify it: see `vm-provisioning.md`
-- [ ] Set up private VPN access and verify it from a phone on mobile data
 - [x] Deploy Immich
 - [x] Deploy Nextcloud
-- [ ] Deploy Jellyfin
+- [x] Deploy Jellyfin
+- [ ] **(manual)** Set up private VPN access and verify it from a phone on mobile data: see `tailscale-setup.md`
 - [ ] **(manual)** Verify mobile apps sync reliably
 - [ ] **(manual)** Migrate existing data from the old drive and verify counts match
 - [ ] Set up scheduled offsite backups and verify the repository
