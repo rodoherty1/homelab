@@ -1,0 +1,23 @@
+name: jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_VERSION}
+    restart: unless-stopped
+    user: "${JELLYFIN_UID}:${JELLYFIN_GID}"
+    mem_limit: ${JELLYFIN_MEM_LIMIT:-1536m}
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096/tcp"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${JELLYFIN_CONFIG_LOCATION}:/config
+      - ${JELLYFIN_CACHE_LOCATION}:/cache
+      - type: bind
+        source: ${JELLYFIN_MOVIES_LOCATION}
+        target: /media/movies
+        read_only: true
+      - type: bind
+        source: ${JELLYFIN_MUSIC_LOCATION}
+        target: /media/music
+        read_only: true
