@@ -9,8 +9,8 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [x] Deploy Immich
 - [x] Deploy Nextcloud
 - [x] Deploy Jellyfin
-- [ ] **(manual)** Set up private VPN access and verify it from a phone on mobile data: see `tailscale-setup.md`
-- [ ] **(manual)** Verify mobile apps sync reliably
+- [x] **(manual)** Set up private VPN access on the host and VM: see `tailscale-setup.md`
+- [ ] **(manual)** Verify the phone reaches the apps over the VPN on mobile data, and that mobile apps sync reliably
 - [ ] **(manual)** Migrate existing data from the old drive and verify counts match
 - [ ] Set up scheduled offsite backups and verify the repository
 - [ ] **(manual)** Prepare the local backup drive after the migration and verify it mounts reliably
