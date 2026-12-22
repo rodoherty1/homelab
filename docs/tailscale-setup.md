@@ -17,6 +17,7 @@ Install Tailscale on the hypervisor host and on the Docker VM, as two separate n
 ## Verify
 
 - `tailscale status` on the node lists your other devices and shows no errors.
+- The client device (laptop or phone) must itself be connected to the VPN. "Could not connect" from a client usually means its VPN is off.
 - `tailscale ip -4` prints the node's VPN address.
 - From your laptop: `ping <NAME>` works, and each app opens over the VPN name (`http://<NAME>:<PORT>`).
 - From a phone on mobile data with the VPN app connected: the apps open. Turn the VPN off and confirm they no longer open.
