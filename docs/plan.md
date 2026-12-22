@@ -8,7 +8,7 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [x] **(manual)** Provision the Docker VM and verify it: see `vm-provisioning.md`
 - [ ] Set up private VPN access and verify it from a phone on mobile data
 - [x] Deploy Immich
-- [ ] Deploy Nextcloud
+- [x] Deploy Nextcloud
 - [ ] Deploy Jellyfin
 - [ ] **(manual)** Verify mobile apps sync reliably
 - [ ] **(manual)** Migrate existing data from the old drive and verify counts match
