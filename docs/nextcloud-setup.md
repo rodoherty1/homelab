@@ -12,7 +12,7 @@ Run on the Docker VM. The repository is cloned at `/opt/homelab`.
 ## Verify
 
 - `docker compose ps`: `db` is healthy and `app`, `cron` and `redis` are running.
-- `curl -s http://localhost:8080/status.php` shows `"installed":true`.
+- `curl -si http://localhost:8080/status.php | head -n 20` shows `HTTP/1.1 200 OK` and a body with `"installed":true`. Right after the first start Nextcloud is still installing and the body can be empty or an error, so wait a minute and repeat. A `400` means the address is not in the trusted domains.
 - Open `http://<VM_IP>:8080` from another device and log in with the admin account.
 - `docker stats --no-stream`: each container is under its memory limit.
 - In Administration settings > Basic settings, set Background jobs to **Cron**. After several minutes the "last job ran" time updates.
