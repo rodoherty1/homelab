@@ -11,15 +11,15 @@ Photos and Takeout go to Immich with `immich-go`. Music is copied for Jellyfin.
 3. In the VM, find the drive by size and model: `lsblk -o NAME,SIZE,MODEL,SERIAL`. It is not the OS disk or the data disk.
 4. Mount it read-only: `sudo mkdir -p /mnt/olddrive && sudo mount -o ro /dev/<DEVICE> /mnt/olddrive`.
 
-Verify: `findmnt /mnt/olddrive` shows the drive with `ro` among the options, and `ls /mnt/olddrive` shows your folders.
+Verify: `findmnt /mnt/olddrive` shows the drive with `ro` among the options, and `sudo ls /mnt/olddrive` shows your folders. The files may belong to another user ID, so reading them needs `sudo`. Leave their ownership alone; the mount is read-only.
 
 ## 2. Record the source counts (manual)
 
-For each folder you will migrate, note the size and file count so you can compare later:
+For each folder you will migrate, note the size and file count so you can compare later. Use `sudo` because the files may not be readable by your user:
 
-- `du -h --max-depth=1 /mnt/olddrive | sort -h`
-- `find "<FOLDER>" -type f | wc -l`
-- Photos and videos only: `find "<FOLDER>" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.mp4' -o -iname '*.mov' \) | wc -l`
+- `sudo du -h --max-depth=1 /mnt/olddrive | sort -h`
+- `sudo find "<FOLDER>" -type f | wc -l`
+- Photos and videos only: `sudo find "<FOLDER>" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.mp4' -o -iname '*.mov' \) | wc -l`
 - Check free space for the new data: `df -h /srv/data`.
 
 ## 3. Install immich-go in the VM (manual)
@@ -42,7 +42,7 @@ In the VM shell you use for the import, load the settings without putting the ke
 
 ## 5. Trial import of one album (manual)
 
-1. Dry run, which transfers nothing: `immich-go upload from-google-photos --dry-run --from-album-name="<ALBUM>" --log-file=$HOME/trial.log "<TAKEOUT_PATH>"`. The path is the extracted `Takeout` folder.
+1. Dry run, which transfers nothing: `sudo -E immich-go upload from-google-photos --dry-run --from-album-name="<ALBUM>" --log-file=$HOME/trial.log "<TAKEOUT_PATH>"`. The path is the extracted `Takeout` folder. `sudo -E` keeps your exported settings and API key while reading the drive as root.
 2. Read the summary. Files without a matching JSON metadata file are the main thing to watch; the count should be near zero. If it is not, tell the agent.
 3. Run it for real: the same command without `--dry-run`.
 
@@ -58,7 +58,7 @@ Stacking is off by default (`NoStack`), which avoids a race reported for large i
 ## 6. Full import (manual)
 
 1. Install `tmux` (`sudo apt install tmux`) and start a session, so a dropped SSH connection does not stop the import.
-2. Set `IMMICH_GO_ON_ERRORS=continue`, then run `immich-go upload from-google-photos --log-file=$HOME/full.log "<TAKEOUT_PATH>"`.
+2. Set `IMMICH_GO_ON_ERRORS=continue`, then run `sudo -E immich-go upload from-google-photos --log-file=$HOME/full.log "<TAKEOUT_PATH>"`.
 3. Watch `docker stats --no-stream` now and then. Immich background jobs are paused during the upload and resume afterwards, so thumbnails and machine learning run for a long time afterwards. That is expected.
 
 Verify:
