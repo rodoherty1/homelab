@@ -24,7 +24,7 @@ For each folder you will migrate, note the size and file count so you can compar
 
 ## 3. Install immich-go in the VM (manual)
 
-1. Download the Linux x86_64 release and its checksums from the project's GitHub releases page into your home folder.
+1. Download the Linux x86_64 release and its checksums into your home folder (v0.32.0 at the time of writing; use the latest release): `curl -fsSLO https://github.com/simulot/immich-go/releases/download/<VERSION>/immich-go_Linux_x86_64.tar.gz` and the same for `checksums.txt`.
 2. `sha256sum -c --ignore-missing checksums.txt` reports the archive as OK.
 3. `tar -xzf immich-go_Linux_x86_64.tar.gz immich-go && sudo install immich-go /usr/local/bin/`
 4. `immich-go --version` prints a version.
@@ -68,17 +68,34 @@ Verify:
 - `grep -ci error $HOME/full.log` is zero, or each error is explained.
 - Spot-check old and recent photos.
 
-## 7. Music (manual)
+## 7. Pictures archive (manual)
 
-1. Copy with checks: `rsync -a --info=progress2 "/mnt/olddrive/<MUSIC_FOLDER>/" /srv/data/music/`.
-2. Compare: the file count and `du -sh` of source and destination match.
+The old drive holds the pictures as a `.tar.gz` archive, which `immich-go` cannot read directly. Extract it to scratch space on the data disk, not onto the old drive.
+
+1. Look inside first, which writes nothing: `sudo tar -tzf /mnt/olddrive/<PICTURES_ARCHIVE> | head -50`. Note the folder structure.
+2. Check free space: `df -h /srv/data` shows more than the archive's extracted size.
+3. `sudo mkdir -p /srv/data/scratch/pictures && sudo tar -xzf /mnt/olddrive/<PICTURES_ARCHIVE> -C /srv/data/scratch/pictures`
+4. Record the file count: `sudo find /srv/data/scratch/pictures -type f | wc -l`.
+5. Dry run: `sudo -E immich-go upload from-folder --dry-run --folder-as-album=FOLDER --log-file=$HOME/pictures-dry.log /srv/data/scratch/pictures`. Decide whether the folder names should become albums, then run it for real without `--dry-run`.
+
+Verify as in step 6, then remove the scratch copy: `sudo rm -r /srv/data/scratch/pictures`.
+
+## 8. Music (later, after the images are verified) (manual)
+
+1. Extract straight into the music folder: `sudo tar -xzf /mnt/olddrive/<MUSIC_ARCHIVE> -C /srv/data/music`, then make it readable by Jellyfin's user: `sudo chown -R "$(id -u):$(id -g)" /srv/data/music`.
+2. Compare the file count with `sudo tar -tzf /mnt/olddrive/<MUSIC_ARCHIVE> | grep -vc '/$'` and `find /srv/data/music -type f | wc -l`.
 3. In Jellyfin, scan the Music library. The albums appear and a track plays.
 
-## 8. Other pictures (manual)
+## 9. Newer photos: a second, smaller Takeout (manual)
 
-Look at the structure first. Then try `immich-go upload from-folder --dry-run --folder-as-album=FOLDER "<FOLDER>"` and decide whether the folders should become albums. Import and verify the counts as above.
+An older Takeout misses photos taken between its date and the day the phone started uploading to Immich.
 
-## 9. Finish (manual)
+1. In Google Takeout, select Google Photos only, choose the year folder for the current year and any albums created since the old export, and pick `.zip` files in parts of about 50GB.
+2. Download the parts, then copy them to a scratch folder on the VM (for example with `scp` over the VPN). `immich-go` reads zip files directly, so do not extract them.
+3. Import: `sudo -E immich-go upload from-google-photos --dry-run --log-file=$HOME/delta-dry.log /srv/data/scratch/<ZIP_FOLDER>/takeout-*.zip`, read the summary, then run it without `--dry-run`.
+4. Photos Immich already has are skipped as duplicates. Verify counts as in step 6, then remove the scratch folder.
+
+## 10. Finish (manual)
 
 - Unmount and detach: `sudo umount /mnt/olddrive`, then on the host `sudo qm set <VM_ID> --delete usb0`.
 - Delete the API key in Immich, and close the shell so the exported variables disappear.
