@@ -1,35 +1,39 @@
 # Migrate existing data
 
-Moves photos, music and a Google Photos export from an old USB drive into the homelab. The drive stays read-only throughout, so the originals are never changed. Do not delete anything at the source until the data is verified in the homelab and backed up.
+Moves photos from Google Photos (a fresh export) and any old archives into Immich with `immich-go`. Music is restored separately for Jellyfin.
 
-Photos and Takeout go to Immich with `immich-go`. Music is copied for Jellyfin.
+Do not delete anything at the source (Google, old drives, cloud copies) until the data is verified in the homelab and backed up.
 
-## 1. Attach the drive to the VM (manual)
+## Source priorities
 
-1. Plug the drive into the Proxmox host. On the host, find its USB ID: `lsusb` (install `usbutils` if missing). Match it by model name.
-2. `sudo qm set <VM_ID> --usb0 host=<VENDOR_ID>:<PRODUCT_ID>`. If another device shares the same ID, pass the port instead: `host=<BUS>-<PORT>`.
-3. In the VM, find the drive by size and model: `lsblk -o NAME,SIZE,MODEL,SERIAL`. It is not the OS disk or the data disk.
-4. Mount it read-only: `sudo mkdir -p /mnt/olddrive && sudo mount -o ro /dev/<DEVICE> /mnt/olddrive`.
+- **Google Photos**: request a fresh, complete export. It is the authoritative copy and needs no old drive.
+- **Old drive**: if it reports read errors (`dmesg` shows `medium error` or `I/O error`), treat it as failing. Read as little as possible. Rescue only files that exist nowhere else, with `ddrescue`, then detach and retire the drive. Do not use it as a backup target.
+- **Older archives in cloud storage**: download and import them the same way.
+- **Music**: restore from the cloud copy once the photos are verified.
 
-Verify: `findmnt /mnt/olddrive` shows the drive with `ro` among the options, and `sudo ls /mnt/olddrive` shows your folders. The files may belong to another user ID, so reading them needs `sudo`. Leave their ownership alone; the mount is read-only.
+## 1. Rescue a unique archive from a failing drive (manual)
 
-## 2. Record the source counts (manual)
+Skip this step if the old drive is healthy or the content exists elsewhere.
 
-For each folder you will migrate, note the size and file count so you can compare later. Use `sudo` because the files may not be readable by your user:
+1. On the Proxmox host, find the drive's USB ID by comparing `lsusb` before and after plugging it in (allow a spinning disk time to spin up). Attach it to the VM: `sudo qm set <VM_ID> --usb0 host=<VENDOR_ID>:<PRODUCT_ID>`. The VM must run a kernel with USB support (the standard Debian kernel, not the cloud kernel).
+2. In the VM, identify the disk by size and model with `lsblk -o NAME,SIZE,MODEL,SERIAL`, then mount it read-only: `sudo mkdir -p /mnt/olddrive && sudo mount -o ro /dev/<DEVICE> /mnt/olddrive`. Files may belong to another user ID, so read them with `sudo`.
+3. Check space on the data disk: `df -h /srv/data`.
+4. `sudo apt install gddrescue tmux`, start `tmux`, then run one gentle pass that skips unreadable areas: `sudo ddrescue -f -n /mnt/olddrive/<ARCHIVE> /srv/data/scratch/<ARCHIVE> $HOME/<ARCHIVE>.map`.
+5. Read the summary: rescued amount and error areas. If there are many error areas, stop and reassess.
+6. Optional second pass, only if the first pass reported errors: `sudo ddrescue -f -r3 ...` with the same map file.
 
-- `sudo du -h --max-depth=1 /mnt/olddrive | sort -h`
-- `sudo find "<FOLDER>" -type f | wc -l`
-- Photos and videos only: `sudo find "<FOLDER>" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.mp4' -o -iname '*.mov' \) | wc -l`
-- Check free space for the new data: `df -h /srv/data`.
+Verify: `gzip -t /srv/data/scratch/<ARCHIVE> && echo ok` prints `ok`. If it fails, the part before the damage can usually still be extracted.
 
-## 3. Install immich-go in the VM (manual)
+Then unmount and detach, and stop using the drive: `sudo umount /mnt/olddrive`, then on the host `sudo qm set <VM_ID> --delete usb0`.
+
+## 2. Install immich-go in the VM (manual)
 
 1. Download the Linux x86_64 release and its checksums into your home folder (v0.32.0 at the time of writing; use the latest release): `curl -fsSLO https://github.com/simulot/immich-go/releases/download/<VERSION>/immich-go_Linux_x86_64.tar.gz` and the same for `checksums.txt`.
 2. `sha256sum -c --ignore-missing checksums.txt` reports the archive as OK.
 3. `tar -xzf immich-go_Linux_x86_64.tar.gz immich-go && sudo install immich-go /usr/local/bin/`
 4. `immich-go --version` prints a version.
 
-## 4. Create an API key (manual)
+## 3. Create an API key (manual)
 
 In the Immich web UI: Account Settings > API Keys > New API Key. Give it all permissions for the migration. Store it in your password manager. Delete the key when the migration is finished.
 
@@ -40,15 +44,21 @@ In the VM shell you use for the import, load the settings without putting the ke
 - `export IMMICH_GO_CONCURRENT_TASKS=2` keeps the load and memory use low.
 - `export IMMICH_GO_ON_ERRORS=stop` for the trial.
 
+## 4. Fresh Google export (manual)
+
+1. In Google Takeout, select Google Photos only, choose `.zip` files in parts of about 50GB, and create the export. Preparation takes hours or days.
+2. When ready, download each part to your laptop, then copy it to a scratch folder on the VM over the VPN (`scp`), one part at a time to limit laptop disk use. Download links expire after about a week.
+3. Do not extract the zips: `immich-go` reads them directly. Check free space on `/srv/data` first.
+
 ## 5. Trial import of one album (manual)
 
-1. Dry run, which transfers nothing: `sudo -E immich-go upload from-google-photos --dry-run --from-album-name="<ALBUM>" --log-file=$HOME/trial.log "<TAKEOUT_PATH>"`. The path is the extracted `Takeout` folder. `sudo -E` keeps your exported settings and API key while reading the drive as root.
-2. Read the summary. Files without a matching JSON metadata file are the main thing to watch; the count should be near zero. If it is not, tell the agent.
+1. Dry run, which transfers nothing: `immich-go upload from-google-photos --dry-run --no-ui --from-album-name="<ALBUM>" --log-file=$HOME/trial.log /srv/data/scratch/<ZIP_FOLDER>/takeout-*.zip`. The tool indexes the whole export even for one album, so expect a wait.
+2. Read the summary. Files without a matching JSON metadata file are the main thing to watch; the count should be near zero. A single unrelated unreadable metadata file is harmless. If many files are unmatched, tell the agent.
 3. Run it for real: the same command without `--dry-run`.
 
 Verify in the Immich web UI:
 
-- The album exists and holds the expected number of photos (compare with the folder count).
+- The album exists and holds the expected number of photos.
 - Open a few photos: the date, and the location if the photo had one, match the originals.
 - `docker compose logs --since 30m immich-server` (in the `immich` folder) shows no repeated errors.
 - `docker compose ps` shows every container still healthy.
@@ -57,46 +67,38 @@ Stacking is off by default (`NoStack`), which avoids a race reported for large i
 
 ## 6. Full import (manual)
 
-1. Install `tmux` (`sudo apt install tmux`) and start a session, so a dropped SSH connection does not stop the import.
-2. Set `IMMICH_GO_ON_ERRORS=continue`, then run `sudo -E immich-go upload from-google-photos --log-file=$HOME/full.log "<TAKEOUT_PATH>"`.
-3. Watch `docker stats --no-stream` now and then. Immich background jobs are paused during the upload and resume afterwards, so thumbnails and machine learning run for a long time afterwards. That is expected.
+1. Start `tmux` so a dropped SSH connection does not stop the import.
+2. Set `IMMICH_GO_ON_ERRORS=continue`, then run `immich-go upload from-google-photos --no-ui --log-file=$HOME/full.log /srv/data/scratch/<ZIP_FOLDER>/takeout-*.zip`.
+3. Watch `docker stats --no-stream` and `df -h /` now and then. Immich background jobs are paused during the upload and resume afterwards, so thumbnails and machine learning run for a long time afterwards. That is expected.
 
 Verify:
 
-- The final summary lists uploaded, server duplicates, discarded and error counts. Uploaded plus duplicates plus discarded should account for the files found in the source.
-- Each album's photo count matches the source folder.
+- The final summary lists uploaded, server duplicates, discarded and error counts. Uploaded plus duplicates plus discarded should account for the files found in the export.
+- Each album's photo count matches Google Photos.
 - `grep -ci error $HOME/full.log` is zero, or each error is explained.
 - Spot-check old and recent photos.
 
-## 7. Pictures archive (manual)
+Keep the export zips until the backups are verified.
 
-The old drive holds the pictures as a `.tar.gz` archive, which `immich-go` cannot read directly. Extract it to scratch space on the data disk, not onto the old drive.
+## 7. Older archives (manual)
 
-1. Look inside first, which writes nothing: `sudo tar -tzf /mnt/olddrive/<PICTURES_ARCHIVE> | head -50`. Note the folder structure.
-2. Check free space: `df -h /srv/data` shows more than the archive's extracted size.
-3. `sudo mkdir -p /srv/data/scratch/pictures && sudo tar -xzf /mnt/olddrive/<PICTURES_ARCHIVE> -C /srv/data/scratch/pictures`
-4. Record the file count: `sudo find /srv/data/scratch/pictures -type f | wc -l`.
-5. Dry run: `sudo -E immich-go upload from-folder --dry-run --folder-as-album=FOLDER --log-file=$HOME/pictures-dry.log /srv/data/scratch/pictures`. Decide whether the folder names should become albums, then run it for real without `--dry-run`.
+For archives from cloud storage or a rescued drive file:
 
-Verify as in step 6, then remove the scratch copy: `sudo rm -r /srv/data/scratch/pictures`.
+1. Cloud storage: on a machine with credentials, check the object's size and storage class (`aws s3api head-object`), create a time-limited link (`aws s3 presign`), then download in the VM with `curl -fL -C - -o <FILE> "<URL>"` so it can resume. Treat the link as a secret until it expires.
+2. Verify the download: `gzip -t <FILE> && echo ok`.
+3. Extract into a scratch folder on the data disk: `sudo tar -xzf <FILE> -C /srv/data/scratch/<FOLDER>`.
+4. Dry run to measure what is new: `immich-go upload from-folder --dry-run --no-ui --log-file=$HOME/archive-dry.log /srv/data/scratch/<FOLDER>`. The server recognises photos it already has by content, so the summary separates new files from duplicates.
+5. If there are new files, import them without `--dry-run`, and verify as in step 6. If there are none, the archive adds nothing.
+6. Remove the scratch folder when done.
 
-## 8. Music (later, after the images are verified) (manual)
+## 8. Music (later, after the photos are verified) (manual)
 
-1. Extract straight into the music folder: `sudo tar -xzf /mnt/olddrive/<MUSIC_ARCHIVE> -C /srv/data/music`, then make it readable by Jellyfin's user: `sudo chown -R "$(id -u):$(id -g)" /srv/data/music`.
-2. Compare the file count with `sudo tar -tzf /mnt/olddrive/<MUSIC_ARCHIVE> | grep -vc '/$'` and `find /srv/data/music -type f | wc -l`.
+1. Restore the albums from the cloud copy into `/srv/data/music`, and make them readable by Jellyfin's user (`sudo chown -R "$(id -u):$(id -g)" /srv/data/music`).
+2. Compare the album count with the source.
 3. In Jellyfin, scan the Music library. The albums appear and a track plays.
 
-## 9. Newer photos: a second, smaller Takeout (manual)
+## 9. Finish (manual)
 
-An older Takeout misses photos taken between its date and the day the phone started uploading to Immich.
-
-1. In Google Takeout, select Google Photos only, choose the year folder for the current year and any albums created since the old export, and pick `.zip` files in parts of about 50GB.
-2. Download the parts, then copy them to a scratch folder on the VM (for example with `scp` over the VPN). `immich-go` reads zip files directly, so do not extract them.
-3. Import: `sudo -E immich-go upload from-google-photos --dry-run --log-file=$HOME/delta-dry.log /srv/data/scratch/<ZIP_FOLDER>/takeout-*.zip`, read the summary, then run it without `--dry-run`.
-4. Photos Immich already has are skipped as duplicates. Verify counts as in step 6, then remove the scratch folder.
-
-## 10. Finish (manual)
-
-- Unmount and detach: `sudo umount /mnt/olddrive`, then on the host `sudo qm set <VM_ID> --delete usb0`.
 - Delete the API key in Immich, and close the shell so the exported variables disappear.
-- Keep the drive untouched until the homelab backups are verified and a restore has been tested.
+- Remove scratch folders under `/srv/data/scratch` once the backups are verified.
+- Keep any original source untouched until a restore has been tested.
