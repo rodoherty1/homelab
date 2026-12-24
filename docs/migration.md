@@ -97,6 +97,13 @@ For archives from cloud storage or a rescued drive file:
 2. Compare the album count with the source.
 3. In Jellyfin, scan the Music library. The albums appear and a track plays.
 
+## Troubleshooting imports
+
+- Use the right subcommand: `from-google-photos` for a Google export. `from-folder` treats the zips as plain files, ignores the Google JSON metadata and creates no albums, so photos can end up without their dates, descriptions or albums.
+- Always run a dry run first, and run real imports inside `tmux`.
+- If a long import ends with `read/write on closed pipe` and a warning that assets "did not reach a final state", the connection to the server was lost part-way (check whether an Immich container restarted: `docker compose ps`, `dmesg | grep -i oom`). Those assets were not confirmed. The import is repeatable: fix the cause (free memory or disk), then rerun the same command; files already on the server are skipped.
+- Check `df -h /` and `df -h /srv/data` before and during a large import.
+
 ## 9. Finish (manual)
 
 - Delete the API key in Immich, and close the shell so the exported variables disappear.
