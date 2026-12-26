@@ -14,10 +14,12 @@ A small single-board computer running Kodi with the JellyCon add-on plays films 
 3. In Kodi: Settings > File manager > Add source, enter `https://kodi.jellyfin.org`, and name it. JellyCon is not in Kodi's default repository.
 4. Settings > Add-ons > Install from zip file (enable Unknown sources if asked), choose that source, install `repository.jellyfin.kodi.zip`.
 5. Add-ons > Install from repository > Kodi Jellyfin Add-ons > Video add-ons > JellyCon. Enter `http://<VM_IP>:8096` and sign in. Do not use the Jellyfin for Kodi add-on; it syncs the library into Kodi's database and is heavy for a small board.
+6. Open films via Add-ons > Video add-ons > JellyCon. Putting it on the home screen needs a skin with custom menu items; the default skin may not support it.
 
 ## Verify
 
 - A film plays with picture and sound.
+- The TV remote controls Kodi over HDMI-CEC (enable the TV's CEC setting).
 - During playback on the VM, `pgrep -a ffmpeg` prints nothing (only the shell's own match, if you grep instead) and `docker stats --no-stream` shows Jellyfin near idle.
 - Optional: in Jellyfin Dashboard > Users, turn off video transcoding for this user so an unsupported file errors instead of loading the CPU.
 

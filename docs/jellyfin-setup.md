@@ -30,3 +30,4 @@ Run on the Docker VM. The repository is cloned at `/opt/homelab`.
 - **Direct Stream** with the reason "audio codec is not supported" (for example AC3 in a browser) is fine: only the audio is converted. Leave transcoding allowed, or such films will not play in browsers.
 - Keep films H.264. Other codecs (for example HEVC) make Jellyfin re-encode the video in software for many clients, which maxes the CPU. See `tv-client.md`.
 - New files can take a while to appear; run **Scan Library** to see them immediately. The library folder to add is `/media/movies`; `/config/root/default/...` is Jellyfin's internal settings folder.
+- Media is mounted read-only. Add and delete films on the VM in `/srv/data/movies` (then rescan); deleting from the Jellyfin UI and saving subtitles or metadata next to films are denied by design.
