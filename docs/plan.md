@@ -16,5 +16,5 @@ Status of the homelab build. Update the checkboxes as steps complete. Steps mark
 - [ ] **(manual)** Prepare the local backup drive after the migration and verify it mounts reliably
 - [ ] Add scheduled local backups and verify
 - [ ] **(manual)** Test a full restore
-- [ ] **(manual)** Set up the TV client and verify playback
-- [ ] Explore casting media to a TV streaming device
+- [x] **(manual)** Set up the TV client and verify playback: see `tv-client.md`
+- [x] Explore casting media to a TV streaming device
