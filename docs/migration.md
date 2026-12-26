@@ -102,6 +102,8 @@ For archives from cloud storage or a rescued drive file:
 - Use the right subcommand: `from-google-photos` for a Google export. `from-folder` treats the zips as plain files, ignores the Google JSON metadata and creates no albums, so photos can end up without their dates, descriptions or albums.
 - Always run a dry run first, and run real imports inside `tmux`.
 - If a long import ends with `read/write on closed pipe` and a warning that assets "did not reach a final state", the connection to the server was lost part-way (check whether an Immich container restarted: `docker compose ps`, `dmesg | grep -i oom`). Those assets were not confirmed. The import is repeatable: fix the cause (free memory or disk), then rerun the same command; files already on the server are skipped.
+- A rerun reports `metadata updated` for assets already on the server; that is expected.
+- `from-google-photos` skips files with no matching JSON (`--include-unmatched` is off), so such photos keep their upload date. Find them on the upload date in the timeline and fix the date in the Immich UI.
 - Check `df -h /` and `df -h /srv/data` before and during a large import.
 
 ## 9. Finish (manual)
