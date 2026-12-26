@@ -23,6 +23,15 @@ A small single-board computer running Kodi with the JellyCon add-on plays films 
 - During playback on the VM, `pgrep -a ffmpeg` prints nothing (only the shell's own match, if you grep instead) and `docker stats --no-stream` shows Jellyfin near idle.
 - Optional: in Jellyfin Dashboard > Users, turn off video transcoding for this user so an unsupported file errors instead of loading the CPU.
 
+## Idle photo slideshow (optional)
+
+The community add-on `screensaver.immich.slideshow` runs as a Kodi screensaver and shows Immich photos when the TV is idle.
+
+- Use a dedicated Immich API key with only `asset.read`, `asset.view`, `asset.download` and `album.read`. Revoke it if the add-on is removed. Leave the add-on's database option off.
+- Server URL has no `/api` suffix. Choose it under Settings > Interface > Screensaver and use Preview to test; settings are only read when it starts, so errors appear only then.
+- Use a release newer than 1.2.0 (older ones fail against current Immich with a `withExif` validation error).
+- Zip installs never auto-update; update by hand. If Kodi rejects a zip, unpack it into Kodi's add-ons folder over SSH and restart Kodi.
+
 ## Casting
 
 Casting from the Jellyfin web client works only in Chrome-based browsers, from the server's LAN address, with the plain-HTTP origin allowed in Chrome's insecure-origin flag and Local Network access granted to the browser on macOS. The web cast controls are unreliable and can leave an encode running; prefer the TV client.
