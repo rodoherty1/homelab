@@ -28,6 +28,17 @@ Each line shows `PASS` or `FAIL`, and the exit code is non-zero if anything fail
 
 Still manual: key login from your own machine works, and `sudo reboot` followed by step 2 passes (the mounts and swap come back).
 
+## Grow the data disk (manual)
+
+Needs free space in the storage pool: check the pool's size and usage first (`sudo lvs`). Thin volumes can be over-provisioned; keep the total provisioned size well below the pool size.
+
+1. On the host: `sudo qm resize <VM_ID> scsi1 +<GROWTH>G`, then `sudo qm config <VM_ID> | grep scsi1` shows the new size.
+2. In the VM: `lsblk -f` shows the disk at the new size (if not, rescan: `echo 1 | sudo tee /sys/class/block/<DEV>/device/rescan`). The filesystem sits directly on the disk, so no partition step is needed.
+3. In the VM: `sudo resize2fs /dev/<DEV>` (online, while mounted).
+4. Set `DATA_DISK_GB` in `/root/homelab.env` to the new size, so `verify-docker-vm.sh` and any rebuild use it.
+
+Verify: `df -h /srv/data` shows the new size and free space, `findmnt /srv/data` is unchanged, and `docker compose ps` shows healthy containers. Do not run filesystem commands on the host for this disk.
+
 ## Notes
 
 - The VM is protected against accidental deletion. Destroying it also destroys its data disk, so confirm backups first and remove the protection deliberately.
