@@ -5,7 +5,7 @@ A small single-board computer running Kodi with the JellyCon add-on plays films 
 ## Constraints
 
 - Keep films H.264. The board and common casting dongles cannot decode HEVC; a film they cannot play makes Jellyfin re-encode in software, which maxes the server CPU.
-- Use the wired network and the server's LAN address. The client is not on the VPN.
+- Use the server's local address.
 
 ## Set up (manual)
 
@@ -30,7 +30,7 @@ The community add-on `screensaver.immich.slideshow` runs as a Kodi screensaver a
 - Use a dedicated Immich API key with only `asset.read`, `asset.view`, `asset.download` and `album.read`. Revoke it if the add-on is removed. Leave the add-on's database option off.
 - Server URL has no `/api` suffix. Choose it under Settings > Interface > Screensaver and use Preview to test; settings are only read when it starts, so errors appear only then.
 - Use a release newer than 1.2.0 (older ones fail against current Immich with a `withExif` validation error).
-- Zip installs never auto-update; update by hand. If Kodi rejects a zip, unpack it into Kodi's add-ons folder over SSH and restart Kodi.
+- Zip installs never auto-update; update by hand. If Kodi rejects a zip, copy the add-on into Kodi's add-ons folder on the device and restart Kodi.
 
 ## Casting
 
