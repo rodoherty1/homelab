@@ -21,4 +21,5 @@ Run on the Docker VM. The repository is cloned at `/opt/homelab`.
 ## Then
 
 - Create an account for each family member.
+- Keep the admin account for administration only: create a second admin, remove the daily-use account from the admin group, and give normal accounts a storage quota that leaves room for the other apps on the shared disk.
 - Test file upload from a browser, then later from the phone app.

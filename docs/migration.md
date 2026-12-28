@@ -106,6 +106,19 @@ For archives from cloud storage or a rescued drive file:
 - `from-google-photos` skips files with no matching JSON (`--include-unmatched` is off), so such photos keep their upload date. Find them on the upload date in the timeline and fix the date in the Immich UI.
 - Check `df -h /` and `df -h /srv/data` before and during a large import.
 
+## Drive documents (manual)
+
+For a Google Drive export (Takeout, zip) that holds documents. Exports can also contain photo archives: send those to Immich as above, not to Nextcloud.
+
+1. Extract the zips to a scratch folder on the data disk and record the file count and size.
+2. In Nextcloud, use a non-admin account for the files. Create an app password for the import (Settings > Security > Devices & sessions) and revoke it afterwards.
+3. Install `rclone`, then `rclone config`: type `webdav`, URL `http://localhost:8080/remote.php/dav/files/<USERNAME>/`, vendor `nextcloud`, your username and the app password. Run `chmod 600 ~/.config/rclone/rclone.conf`.
+4. Dry run: `rclone copy <FOLDER> "nc:<DESTINATION>" --dry-run -P`, then the same without `--dry-run`, adding `--transfers 2 --checkers 2 --log-file`.
+
+Verify: `rclone size` file count matches `find <FOLDER> -type f | wc -l`, `rclone check <FOLDER> "nc:<DESTINATION>" --size-only` reports no differences, and a few converted documents open (Docs, Sheets and Slides arrive as Office files).
+
+To place the folders at the top level, move them up in the Nextcloud web UI (a server-side move). Do not use `rclone move`: on a name clash it merges folders and overwrites same-named files. Finish by deleting the rclone remote and the app password. Keep the extracted folder and the original zips until backups are verified.
+
 ## 9. Finish (manual)
 
 - Delete the API key in Immich, and close the shell so the exported variables disappear.
